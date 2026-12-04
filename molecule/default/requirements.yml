@@ -1,4 +1,13 @@
 ---
+- name: onaio.django
+  src: https://github.com/onaio/ansible-django.git
+  scm: git
+  version: ci/pin-ansible-molecule
+
+- name: onaio.nvm
+  src: https://github.com/onaio/ansible-nvm.git
+  scm: git
+
 - name: onaio.collectd
   src: https://github.com/onaio/ansible-collectd.git
   scm: git
@@ -6,27 +15,3 @@
 - name: onaio.monit
   src: https://github.com/onaio/ansible-monit.git
   scm: git
-
-- name: onaio.django
-  src: https://github.com/onaio/ansible-django.git
-  scm: git
-
-- name: onaio.nvm
-  src: https://github.com/onaio/ansible-nvm.git
-  scm: git
-
-- name: onaio.postgresql
-  src: https://github.com/onaio/ansible-postgresql.git
-  scm: git
-
-- name: onaio.gpg-import
-  src: https://github.com/onaio/ansible-gpg-import.git
-  scm: git
-
-- name: onaio.ssl-certificate
-  src: https://github.com/onaio/ansible-ssl-certificate.git
-  scm: git
-
-- src: https://github.com/ANXS/postgresql
-  name: ANXS.postgresql
-  version: f326a92b02e63224a65076565cc9873768faee25

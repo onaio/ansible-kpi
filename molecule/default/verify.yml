@@ -1,0 +1,69 @@
+---
+- name: Verify
+  hosts: all
+  vars:
+    kpi_venv_python: /home/kpi/.virtualenvs/kpi/bin/python
+  tasks:
+    - name: Read the virtualenv Python version
+      ansible.builtin.command: "{{ kpi_venv_python }} -c 'import sys; print(\"%d.%d\" % sys.version_info[:2])'"
+      register: kpi_python_version_out
+      changed_when: false
+
+    - name: Assert the virtualenv runs Python 3.8
+      ansible.builtin.assert:
+        that:
+          - kpi_python_version_out.stdout == '3.8'
+
+    - name: Import Django from the virtualenv
+      ansible.builtin.command: "{{ kpi_venv_python }} -c 'import django; print(django.get_version())'"
+      register: kpi_django_version
+      changed_when: false
+
+    - name: Assert the pinned Django is installed
+      ansible.builtin.assert:
+        that:
+          - kpi_django_version.stdout == '2.2.7'
+
+    - name: Check the uwsgi binary
+      ansible.builtin.stat:
+        path: /home/kpi/.virtualenvs/kpi/bin/uwsgi
+      register: kpi_uwsgi
+
+    - name: Assert uwsgi is installed
+      ansible.builtin.assert:
+        that:
+          - kpi_uwsgi.stat.exists
+          - kpi_uwsgi.stat.executable
+
+    - name: Check the client bundle was built
+      ansible.builtin.find:
+        paths: /home/kpi/app-versioned/ona-custom-changes/jsapp/compiled
+        patterns: "*.js"
+        recurse: true
+      register: kpi_bundle
+
+    - name: Assert the client bundle exists
+      ansible.builtin.assert:
+        that:
+          - kpi_bundle.matched > 0
+
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert the KPI services are enabled and running
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.services[item ~ '.service'].status == 'enabled'
+          - ansible_facts.services[item ~ '.service'].state == 'running'
+      loop:
+        - kpi
+        - celeryd-kpi
+
+    - name: Check KPI serves its home page
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8000/
+        status_code: 200
+      register: kpi_home_page
+      until: kpi_home_page is success
+      retries: 15
+      delay: 2

@@ -1,34 +1,35 @@
 ---
 dependency:
   name: galaxy
+  options:
+    role-file: ${MOLECULE_SCENARIO_DIRECTORY}/requirements.yml
 driver:
   name: docker
-lint: |
-  yamllint .
 platforms:
-  - name: kpi-ubuntu-18.04
-    image: solita/ubuntu-systemd:18.04
-    dockerfile: Dockerfile.j2
+  - name: instance
+    image: geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2204}-ansible:latest
     privileged: true
     command: /sbin/init
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    cgroupns_mode: host
+    env:
+      LC_ALL: "C.UTF-8"
+      LANG: "C.UTF-8"
+provisioner:
+  name: ansible
 scenario:
   name: default
+  # No idempotence step: the role rebuilds the client code and reruns the
+  # Django setup commands on every run by design.
   test_sequence:
-    - lint
-    - destroy
     - dependency
+    - destroy
     - syntax
     - create
     - prepare
     - converge
-    - side_effect
     - verify
     - destroy
-provisioner:
-  name: ansible
-  lint: |
-    ansible-lint
 verifier:
-  name: testinfra
-  lint: |
-    flake8
+  name: ansible
