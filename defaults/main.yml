@@ -5,8 +5,7 @@ kpi_system_requirements:
   - gettext
   - git
   - libffi-dev
-  - libpcre3
-  - libpcre3-dev
+  - libpcre2-dev
   - libpq-dev
   - libssl-dev
   - libxml2-dev
@@ -63,6 +62,14 @@ kpi_django_secret_key: "random-string"
 kpi_jwt_secret_key: "random-string"
 kpi_formbuilder_cookie: "__kpi_formbuilder"
 kpi_django_apt_python_ppa: ""
+# Environment for the onaio.django tasks that create the virtualenv and build
+# the pip requirements. Ubuntu 26.04 needs both settings:
+# - virtualenv probes the target Python by importing distutils, and the system
+#   setuptools shims that import with code that needs Python 3.9 or later.
+# - GCC 15 defaults to C23, which rejects the C in uwsgi 2.0.18.
+kpi_django_environment:
+  SETUPTOOLS_USE_DISTUTILS: stdlib
+  CFLAGS: "-std=gnu17"
 kpi_python_packages:
   - "{{ kpi_python_version }}"
   - "{{ kpi_python_version }}-dev"
