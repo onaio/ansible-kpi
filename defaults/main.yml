@@ -21,6 +21,10 @@ kpi_system_requirements:
   - gdal-bin
 kpi_npm_requirements:
   - webpack
+# package-lock.json does not cover these, so npm resolves releases that use
+# APIs missing from kpi_nvm_node_version. sax 1.4 needs a global TextDecoder.
+kpi_npm_pinned_packages:
+  - sax@1.2.4
 kpi_django_setup_commands:
   - collectstatic --noinput
   - compilemessages
