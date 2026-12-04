@@ -1,12 +1,48 @@
- 
 ---
 - name: Prepare
   hosts: all
   tasks:
-    - name: Make sure system dependencies are installed
-      apt:
-        pkg:
-          - gpg
+    - name: Wait for systemd to finish booting  # noqa: command-instead-of-module
+      ansible.builtin.command: systemctl is-system-running
+      register: systemctl_status
+      until: >
+        'running' in systemctl_status.stdout or
+        'degraded' in systemctl_status.stdout
+      retries: 30
+      delay: 5
+      changed_when: false
+      failed_when: systemctl_status.rc > 1
+
+    # become_user to an unprivileged user needs setfacl for temp files.
+    - name: Install acl
+      ansible.builtin.apt:
+        name: acl
+        state: present
+        update_cache: true
+
+    - name: Install PostgreSQL
+      ansible.builtin.apt:
+        name:
+          - postgresql
           - python3-psycopg2
         state: present
-      when: ansible_lsb.major_release|int > 16
+
+    - name: Start PostgreSQL
+      ansible.builtin.service:
+        name: postgresql
+        state: started
+        enabled: true
+
+    - name: Create the KPI database user
+      community.postgresql.postgresql_user:
+        name: kpi
+        password: kpi
+      become: true
+      become_user: postgres
+
+    - name: Create the KPI database
+      community.postgresql.postgresql_db:
+        name: kpi
+        owner: kpi
+      become: true
+      become_user: postgres

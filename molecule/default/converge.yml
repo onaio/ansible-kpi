@@ -1,11 +1,23 @@
 ---
 - name: Converge
   hosts: all
-  roles:
-    - role: ansible-kpi
-      kpi_pgsql_db: kpi
-      kpi_pgsql_user: kpi
-      kpi_pgsql_password: kpi
-      kpi_enable_monitoring: false
-      kpi_git_url: "https://github.com/onaio/kpi.git"
-      get_pip_url: "https://bootstrap.pypa.io/pip/3.6/get-pip.py"
+  vars:
+    kpi_python_version: python3.8
+    kpi_python_packages:
+      - python3.8
+      - python3.8-dev
+      - python3.8-distutils
+      - python3.8-venv
+      - python3-psycopg2
+      - python3-pip
+    kpi_enable_monitoring: false
+    kpi_django_setup_commands:
+      - migrate --noinput
+      - collectstatic --noinput
+      - compilemessages
+    # Serve HTTP as well as the socket so verify can request a page.
+    django_wsgi_http: "127.0.0.1:8000"
+  tasks:
+    - name: Run the role
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
