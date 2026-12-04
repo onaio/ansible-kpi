@@ -30,3 +30,16 @@
     HOME: "{{ kpi_system_user_home }}"
   notify:
     - restart_service
+
+- name: Pin npm packages whose newer releases need a newer Node # noqa 301
+  command: "{{ kpi_nvm_npm_path }} install --no-save {{ kpi_npm_pinned_packages | join(' ') }}"
+  become: true
+  become_user: "{{ kpi_system_user }}"
+  args:
+    chdir: "{{ kpi_checkout_path }}"
+  environment:
+    PATH: "{{ kpi_nvm_node_dir }}/bin:{{ ansible_env.PATH }}"
+    HOME: "{{ kpi_system_user_home }}"
+  when: kpi_npm_pinned_packages | length > 0
+  notify:
+    - restart_service

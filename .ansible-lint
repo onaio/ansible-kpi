@@ -1,0 +1,6 @@
+---
+profile: min
+exclude_paths:
+  - .github/
+  # Vagrant playbook; its role dependencies are not installed for linting.
+  - molecule/default/tests/
