@@ -20,6 +20,7 @@ galaxy_info:
 
 dependencies:
   - role: onaio.django
+    environment: "{{ kpi_django_environment }}"
     django_system_user: "{{ kpi_system_user }}"
     django_system_group: "{{ kpi_system_group }}"
     django_system_user_home: "{{ kpi_system_user_home }}"
