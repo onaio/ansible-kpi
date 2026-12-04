@@ -33,16 +33,25 @@
         state: started
         enabled: true
 
-    - name: Create the KPI database user
+    # KPI reads the KoBoCAT database through a second connection.
+    - name: Create the database users
       community.postgresql.postgresql_user:
-        name: kpi
-        password: kpi
+        name: "{{ item }}"
+        password: "{{ item }}"
+      loop:
+        - kpi
+        - onadata
       become: true
       become_user: postgres
 
-    - name: Create the KPI database
+    - name: Create the databases
       community.postgresql.postgresql_db:
-        name: kpi
-        owner: kpi
+        name: "{{ item.name }}"
+        owner: "{{ item.owner }}"
+      loop:
+        - name: kpi
+          owner: kpi
+        - name: ona
+          owner: onadata
       become: true
       become_user: postgres
