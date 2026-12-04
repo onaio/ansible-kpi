@@ -5,7 +5,6 @@
     shell: /bin/bash
     group: "{{ kpi_system_group }}"
     force: true
-    append: true
     createhome: true
     home: "{{ kpi_system_user_home }}"
 
