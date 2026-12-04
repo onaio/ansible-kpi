@@ -11,7 +11,10 @@
       - python3-psycopg2
       - python3-pip
     kpi_enable_monitoring: false
+    # The app branch has two 0004 migrations in its hook app, so migrating an
+    # empty database needs a merge migration first.
     kpi_django_setup_commands:
+      - makemigrations hook --merge --noinput
       - migrate --noinput
       - collectstatic --noinput
       - compilemessages
