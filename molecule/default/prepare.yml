@@ -24,6 +24,7 @@
       ansible.builtin.apt:
         name:
           - postgresql
+          - postgis
           - python3-psycopg2
         state: present
 
@@ -53,5 +54,13 @@
           owner: kpi
         - name: ona
           owner: onadata
+      become: true
+      become_user: postgres
+
+    # Creating PostGIS needs a superuser, so the KPI migrations cannot.
+    - name: Enable PostGIS in the KPI database
+      community.postgresql.postgresql_ext:
+        name: postgis
+        db: kpi
       become: true
       become_user: postgres
