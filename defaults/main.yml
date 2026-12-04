@@ -5,8 +5,7 @@ kpi_system_requirements:
   - gettext
   - git
   - libffi-dev
-  - libpcre3
-  - libpcre3-dev
+  - libpcre2-dev
   - libpq-dev
   - libssl-dev
   - libxml2-dev

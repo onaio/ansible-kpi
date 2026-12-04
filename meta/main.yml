@@ -10,7 +10,9 @@ galaxy_info:
   platforms:
     - name: Ubuntu
       versions:
-        - 18.04
+        - jammy
+        - noble
+        - resolute
   galaxy_tags:
     - kpi
     - formbuilder
