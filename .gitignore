@@ -13,3 +13,4 @@ test
 .vscode/
 roles/*
 *.log
+.ansible/

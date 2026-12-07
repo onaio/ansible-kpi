@@ -12,7 +12,7 @@
     nvm_version: "{{ kpi_nvm_version }}"
 
 - name: Install npm global packages
-  shell: "{{ kpi_nvm_npm_path }} install -g {{ item }}"
+  shell: "{{ kpi_nvm_npm_path }} install -g {{ item | quote }}"
   with_items: "{{ kpi_npm_requirements }}"
   environment:
     PATH: "{{ kpi_nvm_node_dir }}/bin:{{ ansible_env.PATH }}"
@@ -32,7 +32,7 @@
     - restart_service
 
 - name: Pin npm packages whose newer releases need a newer Node # noqa 301
-  command: "{{ kpi_nvm_npm_path }} install --no-save {{ kpi_npm_pinned_packages | join(' ') }}"
+  command: "{{ kpi_nvm_npm_path }} install --no-save {{ kpi_npm_pinned_packages | map('quote') | join(' ') }}"
   become: true
   become_user: "{{ kpi_system_user }}"
   args:

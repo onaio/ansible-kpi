@@ -52,10 +52,26 @@
         path: /home/kpi/app-versioned/{{ kpi_git_branch }}/kobo/apps/hook/migrations/0005_merge_payload_template_and_blank_subset_fields.py
       register: kpi_hook_merge_migration
 
-    - name: Assert migrate ran on the committed merge migration
+    - name: Assert the app ships the hook merge migration
       ansible.builtin.assert:
         that:
           - kpi_hook_merge_migration.stat.exists
+
+    - name: Read the applied hook merge migration
+      community.postgresql.postgresql_query:
+        db: kpi
+        query: >-
+          SELECT name FROM django_migrations
+          WHERE app = 'hook'
+          AND name = '0005_merge_payload_template_and_blank_subset_fields'
+      become: true
+      become_user: postgres
+      register: kpi_applied_hook_merge
+
+    - name: Assert migrate applied the hook merge migration
+      ansible.builtin.assert:
+        that:
+          - kpi_applied_hook_merge.rowcount == 1
 
     - name: Gather service facts
       ansible.builtin.service_facts:
