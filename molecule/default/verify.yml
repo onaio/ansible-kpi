@@ -37,7 +37,7 @@
 
     - name: Check the client bundle was built
       ansible.builtin.find:
-        paths: /home/kpi/app-versioned/ona-custom-changes/jsapp/compiled
+        paths: /home/kpi/app-versioned/{{ kpi_git_branch }}/jsapp/compiled
         patterns: "*.js"
         recurse: true
       register: kpi_bundle
@@ -46,6 +46,16 @@
       ansible.builtin.assert:
         that:
           - kpi_bundle.matched > 0
+
+    - name: Check the app ships the hook merge migration
+      ansible.builtin.stat:
+        path: /home/kpi/app-versioned/{{ kpi_git_branch }}/kobo/apps/hook/migrations/0005_merge_payload_template_and_blank_subset_fields.py
+      register: kpi_hook_merge_migration
+
+    - name: Assert migrate ran on the committed merge migration
+      ansible.builtin.assert:
+        that:
+          - kpi_hook_merge_migration.stat.exists
 
     - name: Gather service facts
       ansible.builtin.service_facts:

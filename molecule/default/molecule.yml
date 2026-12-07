@@ -18,6 +18,11 @@ platforms:
       LANG: "C.UTF-8"
 provisioner:
   name: ansible
+  inventory:
+    group_vars:
+      all:
+        # A commit that carries the hook merge migration.
+        kpi_git_branch: e84f190eef1b9f16386915d3020a907f3b4773c3
 scenario:
   name: default
   # No idempotence step: the role rebuilds the client code and reruns the
