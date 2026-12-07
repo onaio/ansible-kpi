@@ -2,7 +2,7 @@
 - name: onaio.django
   src: https://github.com/onaio/ansible-django.git
   scm: git
-  version: ci/pin-ansible-molecule
+  version: 479f60730dc226ebfd03bd24852b376c3fa64bb1
 
 - name: onaio.nvm
   src: https://github.com/onaio/ansible-nvm.git
